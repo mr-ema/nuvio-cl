@@ -5,10 +5,10 @@ const RELOJ = typeof setTimeout === 'function';
 const PRESUPUESTO = (() => {
   const settings = typeof globalThis !== 'undefined' ? globalThis.SCRAPER_SETTINGS : null;
   const configured = settings && Number(settings.timeoutMs);
-  if (Number.isFinite(configured) && configured > 0) return Math.min(configured, 9000);
+  if (Number.isFinite(configured) && configured > 0) return Math.max(1000, Math.min(configured - 1000, 8400));
   return RELOJ ? 8000 : 6000;
 })();
-const CIERRE = PRESUPUESTO + (RELOJ ? 1500 : 2000);
+const CIERRE = RELOJ ? Math.min(9400, PRESUPUESTO + 900) : PRESUPUESTO + 2000;
 let inicio = Date.now();
 
 function esperar(ms) {
@@ -2226,3 +2226,43 @@ async function getStreams(tmdbId, mediaType, season, episode) {
 }
 
 module.exports = { getStreams: limitar(getStreams) };
+
+/* 10s lookup rule: always resolve within 9.4s, even if a request hangs. */
+function __budgetGuard(original) {
+  if (typeof original !== "function" || original.__BUDGET_WRAPPED__) return original;
+  var wrapped = function () {
+    var self = this;
+    var args = arguments;
+    var settings = typeof globalThis !== "undefined" ? globalThis.SCRAPER_SETTINGS : null;
+    var configured = settings && Number(settings.timeoutMs);
+    var limitMs = Number.isFinite(configured) && configured > 0 ? Math.min(configured, 9400) : 9400;
+    var settled = false;
+    var work = Promise.resolve().then(function () {
+      return original.apply(self, args);
+    }).then(function (result) {
+      settled = true;
+      return Array.isArray(result) ? result : [];
+    }, function (err) {
+      settled = true;
+      try { console.log("[budget] " + (err && err.message ? err.message : err)); } catch (e) {}
+      return [];
+    });
+    if (typeof setTimeout !== "function") return work;
+    var deadline = Date.now() + limitMs;
+    return Promise.race([
+      work,
+      new Promise(function (resolve) {
+        function check() {
+          if (settled) return;
+          var remaining = deadline - Date.now();
+          if (remaining <= 0) { resolve([]); return; }
+          setTimeout(check, Math.min(200, remaining));
+        }
+        check();
+      })
+    ]);
+  };
+  wrapped.__BUDGET_WRAPPED__ = true;
+  return wrapped;
+}
+module.exports.getStreams = __budgetGuard(module.exports.getStreams);

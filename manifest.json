@@ -1,6 +1,6 @@
 {
   "name": "Nuvio CL - Latino Providers",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "scrapers": [
     {
       "id": "cinemitas",
@@ -47,6 +47,37 @@
         "es"
       ],
       "logo": "https://animeav1.com/favicon.ico"
+    },
+    {
+      "id": "animegratis",
+      "name": "AnimeGratis",
+      "description": "Anime en Latino, Castellano y subtitulado desde AnimeGratis (Pixeldrain directo y hosts conocidos).",
+      "version": "1.0.0",
+      "author": "nuvio-cl",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/animegratis.js",
+      "contentLanguage": [
+        "es"
+      ],
+      "logo": "https://animegratis.net/favicon.ico"
+    },
+    {
+      "id": "henaojara",
+      "name": "HenaoJara",
+      "description": "Anime en español latino y castellano desde HenaoJara.",
+      "version": "1.0.0",
+      "author": "Droydr13",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/henaojara.js",
+      "contentLanguage": [
+        "es"
+      ]
     },
     {
       "id": "pelisgo",

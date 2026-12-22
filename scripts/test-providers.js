@@ -10,7 +10,7 @@ const MANIFEST_PATH = path.join(ROOT, 'manifest.json');
 const README_PATH = path.join(ROOT, 'README.md');
 const PROVIDERS_DIR = path.join(ROOT, 'providers');
 
-const DEFAULT_TIMEOUT_MS = 12000;
+const DEFAULT_TIMEOUT_MS = 10000;
 const PROBE_TIMEOUT_MS = 6000;
 const CONCURRENCY = 4;
 
@@ -43,6 +43,7 @@ const TARGETS = {
 
 const TARGET_PROFILES = {
   animeav1: 'anime',
+  animegratis: 'anime',
   henaojara: 'anime',
   tioanime: 'anime',
   jkanime: 'anime',
@@ -273,6 +274,10 @@ async function workerMain() {
   }
   if (!mod || typeof mod.getStreams !== 'function') {
     process.stdout.write(`__RESULT__${JSON.stringify({ ok: false, loadError: 'getStreams is not exported', logs })}`);
+    process.exit(0);
+  }
+  if (mod.getStreams.__BUDGET_WRAPPED__ !== true) {
+    process.stdout.write(`__RESULT__${JSON.stringify({ ok: false, loadError: 'getStreams is missing the hard deadline wrapper', logs })}`);
     process.exit(0);
   }
 
