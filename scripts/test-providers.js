@@ -10,7 +10,7 @@ const MANIFEST_PATH = path.join(ROOT, 'manifest.json');
 const README_PATH = path.join(ROOT, 'README.md');
 const PROVIDERS_DIR = path.join(ROOT, 'providers');
 
-const DEFAULT_TIMEOUT_MS = 20000;
+const DEFAULT_TIMEOUT_MS = 12000;
 const CONCURRENCY = 4;
 
 const TARGETS = {
@@ -22,12 +22,54 @@ const TARGETS = {
     { label: 'anime-movie', args: [916224, 'movie', 0, 0] }, // Suzume
     { label: 'anime-tv', args: [95479, 'tv', 1, 1] }, // Jujutsu Kaisen S1E1
   ],
+  donghua: [
+    { label: 'donghua-tv', args: [123542, 'tv', 1, 1] }, // Link Click S1E1
+    { label: 'donghua-tv2', args: [112398, 'tv', 1, 1] }, // Heaven Official's Blessing S1E1
+  ],
+  dorama: [
+    { label: 'drama-tv', args: [93405, 'tv', 1, 1] }, // Squid Game S1E1
+    { label: 'drama-movie', args: [496243, 'movie', 0, 0] }, // Parasite
+  ],
+  documentary: [
+    { label: 'doc-tv', args: [83880, 'tv', 1, 1] }, // Our Planet S1E1
+    { label: 'doc-movie', args: [515042, 'movie', 0, 0] }, // Free Solo
+  ],
+  cartoons: [
+    { label: 'cartoon-tv', args: [60625, 'tv', 1, 1] }, // Rick and Morty S1E1
+    { label: 'cartoon-movie', args: [354912, 'movie', 0, 0] }, // Coco
+  ],
 };
 
-const ANIME_PROVIDERS = new Set(['animeav1', 'henaojara', 'jkanime', 'tioanime']);
+const TARGET_PROFILES = {
+  animeav1: 'anime',
+  henaojara: 'anime',
+  tioanime: 'anime',
+  jkanime: 'anime',
+  animed23: 'anime',
+  animeflv: 'anime',
+  animejl: 'anime',
+  animeyt: 'anime',
+  katanime: 'anime',
+  latanime: 'anime',
+  monoschinos: 'anime',
+  donghualife: 'donghua',
+  mundodonghua: 'donghua',
+  reydonghua: 'donghua',
+  tiodonghua: 'donghua',
+  danimados: 'cartoons',
+  lacartoons: 'cartoons',
+  doramasflix: 'dorama',
+  doramasmp4: 'dorama',
+  doramasyt: 'dorama',
+  dramachino: 'dorama',
+  onetouchtv: 'dorama',
+  pandrama: 'dorama',
+  areadocumental: 'documentary',
+  documaniatv: 'documentary',
+};
 
 function targetsFor(id) {
-  return ANIME_PROVIDERS.has(id) ? TARGETS.anime : TARGETS.general;
+  return TARGETS[TARGET_PROFILES[id] || 'general'];
 }
 
 function parseArgs(argv) {

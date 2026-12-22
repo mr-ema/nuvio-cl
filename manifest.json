@@ -147,6 +147,140 @@
         "es"
       ],
       "filename": "providers/plutotv.js"
+    },
+    {
+      "id": "areadocumental",
+      "name": "Area Documental",
+      "description": "Documentales en Español desde Area Documental (video directo, sin embeds de terceros).",
+      "version": "2.7.9",
+      "author": "Doyrd",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/areadocumental.js",
+      "contentLanguage": [
+        "es"
+      ]
+    },
+    {
+      "id": "areshd",
+      "name": "AresHD",
+      "description": "Streams en Español desde areshd.com",
+      "version": "1.0.0",
+      "author": "Droydr13",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/areshd.js",
+      "contentLanguage": [
+        "es"
+      ]
+    },
+    {
+      "id": "detodopeliculas",
+      "name": "DeTodoPeliculas",
+      "description": "Streams en Español desde detodopeliculas.nu (Vidara y Vidsonic)",
+      "version": "1.0.0",
+      "author": "TicoLibre",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/detodopeliculas.js",
+      "contentLanguage": [
+        "es"
+      ]
+    },
+    {
+      "id": "donghualife",
+      "name": "DonghuaLife",
+      "description": "Donghuas subtitulados al espanol desde DonghuaLife (solo capitulos gratuitos, sin VIP).",
+      "version": "1.0.4",
+      "author": "Doyrd",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/donghualife.js",
+      "contentLanguage": [
+        "es"
+      ]
+    },
+    {
+      "id": "mirandogratis",
+      "name": "MirandoGratis",
+      "description": "MirandoGratis en Español.",
+      "version": "1.0.0",
+      "author": "Nuvio Latam Repack",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/mirandogratis.js",
+      "contentLanguage": [
+        "es"
+      ]
+    },
+    {
+      "id": "moviebox",
+      "name": "MovieBox",
+      "description": "MovieBox en Español.",
+      "version": "1.0.0",
+      "author": "Nuvio Latam Repack",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/moviebox.js",
+      "contentLanguage": [
+        "es"
+      ]
+    },
+    {
+      "id": "mundodonghua",
+      "name": "MundoDonghua",
+      "description": "Donghuas (animacion china) en Español desde MundoDonghua.",
+      "version": "2.7.9",
+      "author": "Doyrd",
+      "supportedTypes": [
+        "tv"
+      ],
+      "filename": "providers/mundodonghua.js",
+      "contentLanguage": [
+        "es"
+      ]
+    },
+    {
+      "id": "onetouchtv",
+      "name": "OneTouchTV",
+      "description": "Dramas y peliculas asiaticas subtituladas en espanol desde OneTouchTV (API propia). HLS/DASH directos con pista Espanola en VTT adjunta.",
+      "version": "2.9.1",
+      "author": "KennethJYS",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/onetouchtv.js",
+      "contentLanguage": [
+        "es"
+      ]
+    },
+    {
+      "id": "xupalace",
+      "name": "Xupalace",
+      "description": "Streams en Latino desde Xupalace. Resuelve hosts conocidos y desconocidos (StreamWish, VOE, VidHide, Filemoon, DoodStream...).",
+      "version": "2.9.1",
+      "author": "KennethJYS",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/xupalace.js",
+      "contentLanguage": [
+        "es"
+      ]
     }
   ]
 }
