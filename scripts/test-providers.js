@@ -11,6 +11,7 @@ const README_PATH = path.join(ROOT, 'README.md');
 const PROVIDERS_DIR = path.join(ROOT, 'providers');
 
 const DEFAULT_TIMEOUT_MS = 12000;
+const PROBE_TIMEOUT_MS = 6000;
 const CONCURRENCY = 4;
 
 const TARGETS = {
@@ -108,7 +109,7 @@ function runWorker(payload) {
     let stdout = '';
     let stderr = '';
     let timedOut = false;
-    const killMs = payload.timeoutMs * payload.targets.length + 5000;
+    const killMs = (payload.timeoutMs + PROBE_TIMEOUT_MS) * payload.targets.length + 5000;
     const timer = setTimeout(() => {
       timedOut = true;
       try { child.kill('SIGKILL'); } catch (_) {}
@@ -170,8 +171,8 @@ function formatResult(entry, result) {
   const parts = (result.targets || []).map((t) => {
     if (t.timeout) return `${t.label}=timeout >${t.timeoutMs}ms`;
     if (t.error) return `${t.label}=error: ${truncate(t.error, 120)}`;
-    if (!t.ok) return `${t.label}=0 streams`;
-    return `${t.label}=${t.count} stream${t.count === 1 ? '' : 's'} (${(t.ms / 1000).toFixed(1)}s)`;
+    if (!t.ok) return `${t.label}=0 playable (${t.total || 0} returned)`;
+    return `${t.label}=${t.valid}/${t.total} playable (${(t.ms / 1000).toFixed(1)}s)`;
   });
   const totalMs = (result.targets || []).reduce((sum, t) => sum + (t.ms || 0), 0);
   const status = result.ok ? (result.degraded ? 'DEGRADED  ' : 'PASS      ') : 'FAIL      ';
@@ -202,6 +203,49 @@ function pruneProviders(manifest, results) {
   }
   updateReadme(manifest);
   return failed;
+}
+
+async function probeStream(stream) {
+  if (!stream || typeof stream !== 'object') return { ok: false, error: 'invalid stream object' };
+  if (stream.isEmbed === true) return { ok: false, error: 'isEmbed' };
+  const url = String(stream.url || '');
+  if (!/^https?:\/\//i.test(url)) return { ok: false, error: 'non-http url' };
+
+  const headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', Accept: '*/*', Range: 'bytes=0-1023' };
+  for (const [key, value] of Object.entries(stream.headers || {})) {
+    if (value !== undefined && value !== null) headers[key] = String(value);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { headers, redirect: 'follow', signal: controller.signal });
+    if (res.status !== 200 && res.status !== 206) {
+      try { await res.body?.cancel(); } catch (_) {}
+      return { ok: false, error: `HTTP ${res.status}` };
+    }
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    let sample = '';
+    if (res.body) {
+      const reader = res.body.getReader();
+      try {
+        const first = await reader.read();
+        if (first && first.value) sample = new TextDecoder().decode(first.value.slice(0, 1024));
+      } finally {
+        try { await reader.cancel(); } catch (_) {}
+      }
+    }
+    const mediaType = /^(video\/(mp4|webm|mpeg|quicktime|3gpp)|application\/(x-mpegurl|vnd\.apple\.mpegurl|octet-stream|mp4)|audio\/)/i.test(contentType);
+    const hlsBody = /#EXTM3U/i.test(sample);
+    const htmlError = /text\/html/i.test(contentType) && !hlsBody;
+    if (htmlError || (!mediaType && !hlsBody && !/\.(m3u8|mp4)(\?|#|$)/i.test(url))) {
+      return { ok: false, error: `not media (${contentType || 'no content-type'})` };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err && err.name === 'AbortError' ? `probe timeout >${PROBE_TIMEOUT_MS}ms` : truncate(err && err.message ? err.message : String(err), 120) };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function workerMain() {
@@ -260,8 +304,14 @@ async function workerMain() {
     } else if (!Array.isArray(outcome && outcome.value)) {
       targets.push({ label: target.label, ok: false, error: 'non-array result', ms });
     } else {
-      const count = outcome.value.length;
-      targets.push({ label: target.label, ok: count > 0, count, ms });
+      const streams = outcome.value;
+      const checks = await Promise.all(streams.map((stream) => probeStream(stream)));
+      const invalid = checks
+        .map((check, index) => ({ check, stream: streams[index] }))
+        .filter((item) => !item.check.ok)
+        .map((item) => ({ url: truncate(item.stream && item.stream.url, 200), error: item.check.error }));
+      const valid = checks.length - invalid.length;
+      targets.push({ label: target.label, ok: valid > 0, count: valid, valid, total: streams.length, invalid, ms });
     }
   }
 
@@ -296,6 +346,11 @@ async function main() {
 
   for (const { entry, result } of results) {
     console.log(formatResult(entry, result));
+    if (opts.verbose && result.targets) {
+      for (const target of result.targets) {
+        for (const bad of target.invalid || []) console.log(`    | ${target.label} invalid: ${bad.error} ${bad.url}`);
+      }
+    }
     if (opts.verbose && result.logs && result.logs.length) {
       for (const line of result.logs.slice(-10)) console.log(`    | ${line}`);
     }

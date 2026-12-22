@@ -49,61 +49,6 @@
       "logo": "https://animeav1.com/favicon.ico"
     },
     {
-      "id": "henaojara",
-      "name": "Henaojara",
-      "description": "Gran catálogo de anime en audio latino y castellano desde henaojara.net.",
-      "version": "1.0.0",
-      "author": "latinokodi",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/henaojara.js",
-      "contentLanguage": [
-        "es"
-      ],
-      "logo": "https://ww1.henaojara.net/favicon.ico"
-    },
-    {
-      "id": "deepflix",
-      "name": "DeepFlix",
-      "description": "Películas y series en español latino vía DeepFlix",
-      "version": "1.0.0",
-      "author": "latinokodi",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/deepflix.js",
-      "contentLanguage": [
-        "es"
-      ],
-      "formats": [
-        "m3u8",
-        "mp4",
-        "ts"
-      ]
-    },
-    {
-      "id": "cinehdplus",
-      "name": "CineHDPlus",
-      "description": "Películas y series en español desde CineHDPlus",
-      "version": "1.0.0",
-      "author": "latinokodi",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/cinehdplus.js",
-      "contentLanguage": [
-        "es"
-      ],
-      "formats": [
-        "m3u8",
-        "mp4"
-      ]
-    },
-    {
       "id": "pelisgo",
       "name": "PelisGo",
       "description": "Peliculas y series de PelisGo (pelisgo.online) con su propia API y sesion: Latino y Castellano por separado, con Pixeldrain cuando esta disponible.",
@@ -209,21 +154,6 @@
       ]
     },
     {
-      "id": "mirandogratis",
-      "name": "MirandoGratis",
-      "description": "MirandoGratis en Español.",
-      "version": "1.0.0",
-      "author": "Nuvio Latam Repack",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/mirandogratis.js",
-      "contentLanguage": [
-        "es"
-      ]
-    },
-    {
       "id": "moviebox",
       "name": "MovieBox",
       "description": "MovieBox en Español.",
@@ -234,20 +164,6 @@
         "tv"
       ],
       "filename": "providers/moviebox.js",
-      "contentLanguage": [
-        "es"
-      ]
-    },
-    {
-      "id": "mundodonghua",
-      "name": "MundoDonghua",
-      "description": "Donghuas (animacion china) en Español desde MundoDonghua.",
-      "version": "2.7.9",
-      "author": "Doyrd",
-      "supportedTypes": [
-        "tv"
-      ],
-      "filename": "providers/mundodonghua.js",
       "contentLanguage": [
         "es"
       ]

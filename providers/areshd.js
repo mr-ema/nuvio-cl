@@ -849,6 +849,7 @@ async function ligeroWaaw(url, referer) {
   const e = url.replace('/f/', '/e/');
   const html = await texto(e, { headers: { Referer: referer || `${origen(e)}/` } });
   const video = (html.match(/https?:\/\/[^\s"'<>\\]+\.m3u8[^\s"'<>\\]*/i) || [])[0] || (html.match(/file\s*:\s*["']([^"']+)["']/i) || [])[1];
+  if (!video || /cfglobalcdn\.com\/secip\//i.test(video)) return [];
   return enlace(video, 'Netu', { 'User-Agent': UA, Referer: e });
 }
 

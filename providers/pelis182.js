@@ -1592,7 +1592,7 @@ async function resolveWaaw(embedUrl) {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const html = await res.text();
         const m3 = html.match(/https?:\/\/[^\s"'<>\\]+\.m3u8[^\s"'<>\\]*/i);
-        if (m3) return { url: m3[0], server: "Waaw", quality: "720p", headers: { "User-Agent": USER_AGENT, "Referer": eUrl } };
+        if (m3 && !/cfglobalcdn\.com\/secip\//i.test(m3[0])) return { url: m3[0], server: "Waaw", quality: "720p", headers: { "User-Agent": USER_AGENT, "Referer": eUrl } };
         const file = html.match(/file\s*:\s*["']([^"']+)["']/i);
         if (file) return { url: file[1], server: "Waaw", quality: "720p", headers: { "User-Agent": USER_AGENT, "Referer": eUrl } };
     } catch (e) {}
