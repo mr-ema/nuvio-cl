@@ -15,7 +15,7 @@ Nuvio plugin repository with Latino streaming scrapers for movies and TV shows.
 
 ## Providers
 
-`manifest.json` lists **14** providers:
+`manifest.json` lists **9** providers:
 
 | Provider | ID | Types |
 | --- | --- | --- |
@@ -23,22 +23,28 @@ Nuvio plugin repository with Latino streaming scrapers for movies and TV shows.
 | Pelis182 | `pelis182` | movie, tv |
 | AnimeAV1 | `animeav1` | movie, tv |
 | Henaojara | `henaojara` | movie, tv |
-| RetroTve | `retrotve` | movie, tv |
-| HomeCine | `homecine` | movie, tv |
-| VitaminagG | `vitaminagg` | movie, tv |
 | DeepFlix | `deepflix` | movie, tv |
 | CineHDPlus | `cinehdplus` | movie, tv |
-| JKAnime | `jkanime` | movie, tv |
 | PelisGo | `pelisgo` | movie, tv |
 | TioAnime | `tioanime` | movie, tv |
 | Pluto TV | `plutotv` | movie, tv |
-| 4KHDHub | `4khdhub` | movie, tv |
 
 > ⚠️ These scrapers connect to third-party streaming sites. Availability and speed vary by site and region. Use at your own risk.
+
+## Testing and pruning providers
+
+```bash
+npm install
+npm run test:providers          # dry report: test all providers
+npm run test:providers -- --prune   # remove providers that fail all targets
+```
+
+Each provider is tested in its own process against a movie and a TV target (anime providers use anime targets), with a 20s timeout per target (`--timeout <ms>` to override). A provider is kept if it returns at least one stream for any target within the timeout; it is removed only if every target fails, times out, or returns no streams. `--provider <id[,id]>` tests specific providers, `--verbose` shows provider logs, and `--force` overrides the guard that refuses to prune every provider at once.
 
 ## Repository layout
 
 ```
 manifest.json     Provider registry consumed by Nuvio
 providers/        Provider source bundles
+scripts/          Provider test/prune script
 ```

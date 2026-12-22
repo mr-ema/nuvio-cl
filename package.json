@@ -1,0 +1,13 @@
+{
+  "name": "nuvio-cl",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nuvio plugin repository with Latino scrapers",
+  "scripts": {
+    "test:providers": "node scripts/test-providers.js"
+  },
+  "devDependencies": {
+    "cheerio": "^1.2.0",
+    "crypto-js": "^4.2.0"
+  }
+}

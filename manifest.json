@@ -65,66 +65,6 @@
       "logo": "https://ww1.henaojara.net/favicon.ico"
     },
     {
-      "id": "retrotve",
-      "name": "RetroTve",
-      "description": "Películas y series retro vía treembed",
-      "version": "1.0.0",
-      "author": "latinokodi",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/retrotve.js",
-      "logo": "https://www.google.com/s2/favicons?domain=retrotve.com&sz=128",
-      "contentLanguage": [
-        "es"
-      ],
-      "formats": [
-        "m3u8",
-        "mp4"
-      ]
-    },
-    {
-      "id": "homecine",
-      "name": "HomeCine",
-      "description": "Series y películas en latino",
-      "version": "1.0.0",
-      "author": "latinokodi",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/homecine.js",
-      "logo": "https://www.google.com/s2/favicons?domain=www3.homecine.to&sz=128",
-      "contentLanguage": [
-        "es"
-      ],
-      "formats": [
-        "m3u8",
-        "mp4"
-      ]
-    },
-    {
-      "id": "vitaminagg",
-      "name": "VitaminagG",
-      "description": "Películas y series con reproductor wstrm (MP4 directo)",
-      "version": "1.0.0",
-      "author": "latinokodi",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/vitaminagg.js",
-      "logo": "https://www.google.com/s2/favicons?domain=vitaminagg.vip&sz=128",
-      "contentLanguage": [
-        "es"
-      ],
-      "formats": [
-        "m3u8",
-        "mp4"
-      ]
-    },
-    {
       "id": "deepflix",
       "name": "DeepFlix",
       "description": "Películas y series en español latino vía DeepFlix",
@@ -155,25 +95,6 @@
         "tv"
       ],
       "filename": "providers/cinehdplus.js",
-      "contentLanguage": [
-        "es"
-      ],
-      "formats": [
-        "m3u8",
-        "mp4"
-      ]
-    },
-    {
-      "id": "jkanime",
-      "name": "JKAnime",
-      "description": "Anime en español desde JKAnime",
-      "version": "1.0.0",
-      "author": "latinokodi",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/jkanime.js",
       "contentLanguage": [
         "es"
       ],
@@ -226,21 +147,6 @@
         "es"
       ],
       "filename": "providers/plutotv.js"
-    },
-    {
-      "id": "4khdhub",
-      "name": "4KHDHub",
-      "description": "4KHDHub filtrado: solo archivos con audio en Latino o Castellano.",
-      "version": "1.0.0",
-      "author": "Doyrd",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "contentLanguage": [
-        "es"
-      ],
-      "filename": "providers/4khdhub.js"
     }
   ]
 }
