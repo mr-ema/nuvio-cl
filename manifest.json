@@ -1,0 +1,246 @@
+{
+  "name": "Nuvio CL - Latino Providers",
+  "version": "0.2.0",
+  "scrapers": [
+    {
+      "id": "cinemitas",
+      "name": "Cinemitas",
+      "description": "Películas y series desde Cinemitas. Multi-resolución.",
+      "version": "1.0.0",
+      "author": "latinokodi",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/cinemitas.js",
+      "contentLanguage": [
+        "es"
+      ]
+    },
+    {
+      "id": "pelis182",
+      "name": "Pelis182",
+      "description": "Gran catálogo de películas y series en Latino/Español desde Pelis182.net.",
+      "version": "1.0.0",
+      "author": "latinokodi",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/pelis182.js",
+      "contentLanguage": [
+        "es"
+      ]
+    },
+    {
+      "id": "animeav1",
+      "name": "AnimeAV1",
+      "description": "Portal de anime especializado con encode moderno y gran velocidad.",
+      "version": "1.0.0",
+      "author": "latinokodi",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/animeav1.js",
+      "contentLanguage": [
+        "es"
+      ],
+      "logo": "https://animeav1.com/favicon.ico"
+    },
+    {
+      "id": "henaojara",
+      "name": "Henaojara",
+      "description": "Gran catálogo de anime en audio latino y castellano desde henaojara.net.",
+      "version": "1.0.0",
+      "author": "latinokodi",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/henaojara.js",
+      "contentLanguage": [
+        "es"
+      ],
+      "logo": "https://ww1.henaojara.net/favicon.ico"
+    },
+    {
+      "id": "retrotve",
+      "name": "RetroTve",
+      "description": "Películas y series retro vía treembed",
+      "version": "1.0.0",
+      "author": "latinokodi",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/retrotve.js",
+      "logo": "https://www.google.com/s2/favicons?domain=retrotve.com&sz=128",
+      "contentLanguage": [
+        "es"
+      ],
+      "formats": [
+        "m3u8",
+        "mp4"
+      ]
+    },
+    {
+      "id": "homecine",
+      "name": "HomeCine",
+      "description": "Series y películas en latino",
+      "version": "1.0.0",
+      "author": "latinokodi",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/homecine.js",
+      "logo": "https://www.google.com/s2/favicons?domain=www3.homecine.to&sz=128",
+      "contentLanguage": [
+        "es"
+      ],
+      "formats": [
+        "m3u8",
+        "mp4"
+      ]
+    },
+    {
+      "id": "vitaminagg",
+      "name": "VitaminagG",
+      "description": "Películas y series con reproductor wstrm (MP4 directo)",
+      "version": "1.0.0",
+      "author": "latinokodi",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/vitaminagg.js",
+      "logo": "https://www.google.com/s2/favicons?domain=vitaminagg.vip&sz=128",
+      "contentLanguage": [
+        "es"
+      ],
+      "formats": [
+        "m3u8",
+        "mp4"
+      ]
+    },
+    {
+      "id": "deepflix",
+      "name": "DeepFlix",
+      "description": "Películas y series en español latino vía DeepFlix",
+      "version": "1.0.0",
+      "author": "latinokodi",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/deepflix.js",
+      "contentLanguage": [
+        "es"
+      ],
+      "formats": [
+        "m3u8",
+        "mp4",
+        "ts"
+      ]
+    },
+    {
+      "id": "cinehdplus",
+      "name": "CineHDPlus",
+      "description": "Películas y series en español desde CineHDPlus",
+      "version": "1.0.0",
+      "author": "latinokodi",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/cinehdplus.js",
+      "contentLanguage": [
+        "es"
+      ],
+      "formats": [
+        "m3u8",
+        "mp4"
+      ]
+    },
+    {
+      "id": "jkanime",
+      "name": "JKAnime",
+      "description": "Anime en español desde JKAnime",
+      "version": "1.0.0",
+      "author": "latinokodi",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/jkanime.js",
+      "contentLanguage": [
+        "es"
+      ],
+      "formats": [
+        "m3u8",
+        "mp4"
+      ]
+    },
+    {
+      "id": "pelisgo",
+      "name": "PelisGo",
+      "description": "Peliculas y series de PelisGo (pelisgo.online) con su propia API y sesion: Latino y Castellano por separado, con Pixeldrain cuando esta disponible.",
+      "version": "3.1.20",
+      "author": "Doyrd",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "contentLanguage": [
+        "es"
+      ],
+      "filename": "providers/pelisgo.js"
+    },
+    {
+      "id": "tioanime",
+      "name": "TioAnime",
+      "description": "Anime subtitulado desde TioAnime.",
+      "version": "2.6.9",
+      "author": "Doyrd",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "contentLanguage": [
+        "es"
+      ],
+      "filename": "providers/tioanime.js"
+    },
+    {
+      "id": "plutotv",
+      "name": "Pluto TV",
+      "description": "Peliculas y series gratis de Pluto TV (solo contenido bajo demanda, sin canales en vivo), con el catalogo del pais del usuario.",
+      "version": "1.0.6",
+      "author": "Doyrd",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "contentLanguage": [
+        "es"
+      ],
+      "filename": "providers/plutotv.js"
+    },
+    {
+      "id": "4khdhub",
+      "name": "4KHDHub",
+      "description": "4KHDHub filtrado: solo archivos con audio en Latino o Castellano.",
+      "version": "1.0.0",
+      "author": "Doyrd",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "contentLanguage": [
+        "es"
+      ],
+      "filename": "providers/4khdhub.js"
+    }
+  ]
+}
