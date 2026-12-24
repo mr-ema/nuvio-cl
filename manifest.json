@@ -1,6 +1,6 @@
 {
   "name": "Nuvio CL - Latino Providers",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "scrapers": [
     {
       "id": "pelis182",
@@ -16,6 +16,22 @@
       "contentLanguage": [
         "es"
       ]
+    },
+    {
+      "id": "animeflvone",
+      "name": "AnimeFLV.one",
+      "description": "Anime subtitulado en español desde AnimeFLV.one (Uqload HLS y MixDrop directo).",
+      "version": "1.0.0",
+      "author": "nuvio-cl",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/animeflvone.js",
+      "contentLanguage": [
+        "es"
+      ],
+      "logo": "https://vww.animeflv.one/cdn/img/favicon.ico"
     },
     {
       "id": "animegratis",
@@ -87,6 +103,21 @@
       "contentLanguage": [
         "es"
       ]
+    },
+    {
+      "id": "internetarchive",
+      "name": "Internet Archive",
+      "description": "Cine clásico en español de dominio público desde Internet Archive (MP4 directo).",
+      "version": "1.0.0",
+      "author": "nuvio-cl",
+      "supportedTypes": [
+        "movie"
+      ],
+      "filename": "providers/internetarchive.js",
+      "contentLanguage": [
+        "es"
+      ],
+      "logo": "https://archive.org/favicon.ico"
     },
     {
       "id": "donghualife",

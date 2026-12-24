@@ -15,16 +15,18 @@ Nuvio plugin repository with Latino streaming scrapers for movies and TV shows.
 
 ## Providers
 
-`manifest.json` lists **7** providers:
+`manifest.json` lists **9** providers:
 
 | Provider | ID | Types |
 | --- | --- | --- |
 | Pelis182 | `pelis182` | movie, tv |
+| AnimeFLV.one | `animeflvone` | movie, tv |
 | AnimeGratis | `animegratis` | tv |
 | HenaoJara | `henaojara` | tv |
 | TioAnime | `tioanime` | tv |
 | Pluto TV | `plutotv` | movie |
 | Area Documental | `areadocumental` | movie |
+| Internet Archive | `internetarchive` | movie |
 | DonghuaLife | `donghualife` | tv |
 
 > ⚠️ These scrapers connect to third-party streaming sites. Availability and speed vary by site and region. Use at your own risk.

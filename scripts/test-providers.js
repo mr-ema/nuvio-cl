@@ -41,12 +41,17 @@ const TARGETS = {
     { label: 'cartoon-tv', args: [60625, 'tv', 1, 1] }, // Rick and Morty S1E1
     { label: 'cartoon-movie', args: [354912, 'movie', 0, 0] }, // Coco
   ],
+  archive: [
+    { label: 'archive-movie', args: [800, 'movie', 0, 0] }, // Los olvidados (1950)
+  ],
 };
 
 const TARGET_PROFILES = {
   animeav1: 'anime',
+  animeflvone: 'anime',
   animegratis: 'anime',
   henaojara: 'anime',
+  internetarchive: 'archive',
   tioanime: 'anime',
   jkanime: 'anime',
   animed23: 'anime',

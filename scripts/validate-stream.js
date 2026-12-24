@@ -192,7 +192,8 @@ async function validateHls(stream, url, headers, deadline, firstText) {
     if (suspiciousSegment) return { ok: false, error: 'HLS playlist contains image/ad segments' };
 
     const segUrl = new URL(firstSegment, current).href;
-    const seg = await fetchSample(segUrl, headers, deadline, 64 * 1024);
+    const segHeaders = Object.assign({}, headers, { Range: 'bytes=0-1023' });
+    const seg = await fetchSample(segUrl, segHeaders, deadline, 64 * 1024);
     if (seg.res.status !== 200 && seg.res.status !== 206) return { ok: false, error: `HLS segment HTTP ${seg.res.status}` };
     if (!seg.sample.length) return { ok: false, error: 'HLS segment is empty' };
     const segType = (seg.res.headers.get('content-type') || '').toLowerCase();
