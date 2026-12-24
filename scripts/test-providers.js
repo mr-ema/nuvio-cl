@@ -3,7 +3,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
+const { validateStream, DEFAULT_TIMEOUT_MS: PROBE_TIMEOUT_MS } = require('./validate-stream');
 
 const ROOT = path.resolve(__dirname, '..');
 const MANIFEST_PATH = path.join(ROOT, 'manifest.json');
@@ -11,8 +12,9 @@ const README_PATH = path.join(ROOT, 'README.md');
 const PROVIDERS_DIR = path.join(ROOT, 'providers');
 
 const DEFAULT_TIMEOUT_MS = 10000;
-const PROBE_TIMEOUT_MS = 6000;
+const DEFAULT_TOTAL_MS = 10000;
 const CONCURRENCY = 4;
+const STREAM_CONCURRENCY = 6;
 
 const TARGETS = {
   general: [
@@ -70,12 +72,27 @@ const TARGET_PROFILES = {
   documaniatv: 'documentary',
 };
 
-function targetsFor(id) {
-  return TARGETS[TARGET_PROFILES[id] || 'general'];
+function targetsFor(entry) {
+  const profile = TARGETS[TARGET_PROFILES[entry.id] || 'general'];
+  const types = Array.isArray(entry.supportedTypes) ? entry.supportedTypes : ['movie', 'tv'];
+  const filtered = profile.filter((target) => types.includes(target.args[1]));
+  for (const type of types) {
+    if (filtered.some((target) => target.args[1] === type)) continue;
+    const fallback = TARGETS.general.find((target) => target.args[1] === type);
+    if (fallback) filtered.push(fallback);
+  }
+  return filtered.length ? filtered : profile;
 }
 
 function parseArgs(argv) {
-  const opts = { prune: false, force: false, verbose: false, timeoutMs: DEFAULT_TIMEOUT_MS, provider: null };
+  const opts = {
+    prune: false,
+    force: false,
+    verbose: false,
+    timeoutMs: DEFAULT_TIMEOUT_MS,
+    totalMs: DEFAULT_TOTAL_MS,
+    provider: null,
+  };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--prune') opts.prune = true;
@@ -85,6 +102,10 @@ function parseArgs(argv) {
       const value = Number(argv[++i]);
       if (!Number.isFinite(value) || value <= 0) throw new Error('--timeout requires a positive number of milliseconds');
       opts.timeoutMs = value;
+    } else if (arg === '--total-timeout') {
+      const value = Number(argv[++i]);
+      if (!Number.isFinite(value) || value <= 0) throw new Error('--total-timeout requires a positive number of milliseconds');
+      opts.totalMs = value;
     } else if (arg === '--provider') {
       opts.provider = argv[++i];
       if (!opts.provider) throw new Error('--provider requires a provider id');
@@ -110,7 +131,7 @@ function runWorker(payload) {
     let stdout = '';
     let stderr = '';
     let timedOut = false;
-    const killMs = (payload.timeoutMs + PROBE_TIMEOUT_MS) * payload.targets.length + 5000;
+    const killMs = (payload.timeoutMs + 45000) * payload.targets.length + 5000;
     const timer = setTimeout(() => {
       timedOut = true;
       try { child.kill('SIGKILL'); } catch (_) {}
@@ -143,8 +164,9 @@ async function testProvider(entry, opts) {
   return runWorker({
     id: entry.id,
     filename: entry.filename,
-    targets: targetsFor(entry.id),
+    targets: targetsFor(entry),
     timeoutMs: opts.timeoutMs,
+    totalMs: opts.totalMs,
   });
 }
 
@@ -171,12 +193,15 @@ function formatResult(entry, result) {
   }
   const parts = (result.targets || []).map((t) => {
     if (t.timeout) return `${t.label}=timeout >${t.timeoutMs}ms`;
-    if (t.error) return `${t.label}=error: ${truncate(t.error, 120)}`;
-    if (!t.ok) return `${t.label}=0 playable (${t.total || 0} returned)`;
-    return `${t.label}=${t.valid}/${t.total} playable (${(t.ms / 1000).toFixed(1)}s)`;
+    if (t.error && !t.total) return `${t.label}=error: ${truncate(t.error, 120)}`;
+    const playable = `${t.valid}/${t.total} playable`;
+    const lookup = t.lookupMs != null ? `lookup ${(t.lookupMs / 1000).toFixed(1)}s` : '';
+    const first = t.firstPlayableMs != null ? `first ${(t.firstPlayableMs / 1000).toFixed(1)}s` : '';
+    const timing = [lookup, first].filter(Boolean).join(', ');
+    return `${t.label}=${playable}${timing ? ` (${timing})` : ''}${t.error ? ` · ${truncate(t.error, 80)}` : ''}`;
   });
-  const totalMs = (result.targets || []).reduce((sum, t) => sum + (t.ms || 0), 0);
-  const status = result.ok ? (result.degraded ? 'DEGRADED  ' : 'PASS      ') : 'FAIL      ';
+  const totalMs = Math.max(0, ...(result.targets || []).map((t) => t.firstPlayableMs || t.lookupMs || t.ms || 0));
+  const status = result.ok ? 'PASS      ' : 'FAIL      ';
   return `${status}${entry.id.padEnd(12)} ${(totalMs / 1000).toFixed(1)}s  ${parts.join(', ')}`;
 }
 
@@ -204,49 +229,6 @@ function pruneProviders(manifest, results) {
   }
   updateReadme(manifest);
   return failed;
-}
-
-async function probeStream(stream) {
-  if (!stream || typeof stream !== 'object') return { ok: false, error: 'invalid stream object' };
-  if (stream.isEmbed === true) return { ok: false, error: 'isEmbed' };
-  const url = String(stream.url || '');
-  if (!/^https?:\/\//i.test(url)) return { ok: false, error: 'non-http url' };
-
-  const headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', Accept: '*/*', Range: 'bytes=0-1023' };
-  for (const [key, value] of Object.entries(stream.headers || {})) {
-    if (value !== undefined && value !== null) headers[key] = String(value);
-  }
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
-  try {
-    const res = await fetch(url, { headers, redirect: 'follow', signal: controller.signal });
-    if (res.status !== 200 && res.status !== 206) {
-      try { await res.body?.cancel(); } catch (_) {}
-      return { ok: false, error: `HTTP ${res.status}` };
-    }
-    const contentType = (res.headers.get('content-type') || '').toLowerCase();
-    let sample = '';
-    if (res.body) {
-      const reader = res.body.getReader();
-      try {
-        const first = await reader.read();
-        if (first && first.value) sample = new TextDecoder().decode(first.value.slice(0, 1024));
-      } finally {
-        try { await reader.cancel(); } catch (_) {}
-      }
-    }
-    const mediaType = /^(video\/(mp4|webm|mpeg|quicktime|3gpp)|application\/(x-mpegurl|vnd\.apple\.mpegurl|octet-stream|mp4)|audio\/)/i.test(contentType);
-    const hlsBody = /#EXTM3U/i.test(sample);
-    const htmlError = /text\/html/i.test(contentType) && !hlsBody;
-    if (htmlError || (!mediaType && !hlsBody && !/\.(m3u8|mp4)(\?|#|$)/i.test(url))) {
-      return { ok: false, error: `not media (${contentType || 'no content-type'})` };
-    }
-    return { ok: true };
-  } catch (err) {
-    return { ok: false, error: err && err.name === 'AbortError' ? `probe timeout >${PROBE_TIMEOUT_MS}ms` : truncate(err && err.message ? err.message : String(err), 120) };
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 async function workerMain() {
@@ -301,29 +283,79 @@ async function workerMain() {
       clearTimeout(timer);
     }
 
-    const ms = Date.now() - started;
+    const lookupMs = Date.now() - started;
     if (outcome && outcome.__timeout) {
-      targets.push({ label: target.label, ok: false, timeout: true, timeoutMs: payload.timeoutMs, ms });
+      targets.push({
+        label: target.label, type: target.args[1], ok: false, timeout: true, timeoutMs: payload.timeoutMs,
+        lookupMs, ms: lookupMs, totalMs: 0,
+      });
     } else if (outcome && outcome.error) {
-      targets.push({ label: target.label, ok: false, error: outcome.error, ms });
+      targets.push({
+        label: target.label, type: target.args[1], ok: false, error: outcome.error,
+        lookupMs, ms: lookupMs, totalMs: 0,
+      });
     } else if (!Array.isArray(outcome && outcome.value)) {
-      targets.push({ label: target.label, ok: false, error: 'non-array result', ms });
+      targets.push({
+        label: target.label, type: target.args[1], ok: false, error: 'non-array result',
+        lookupMs, ms: lookupMs, totalMs: 0,
+      });
     } else {
       const streams = outcome.value;
-      const checks = await Promise.all(streams.map((stream) => probeStream(stream)));
-      const invalid = checks
-        .map((check, index) => ({ check, stream: streams[index] }))
-        .filter((item) => !item.check.ok)
-        .map((item) => ({ url: truncate(item.stream && item.stream.url, 200), error: item.check.error }));
-      const valid = checks.length - invalid.length;
-      targets.push({ label: target.label, ok: valid > 0, count: valid, valid, total: streams.length, invalid, ms });
+      const checks = new Array(streams.length);
+      let firstPlayableMs = null;
+      await mapLimit(streams, STREAM_CONCURRENCY, async (stream, index) => {
+        const left = Math.max(1000, Math.min(PROBE_TIMEOUT_MS, payload.totalMs - (Date.now() - started)));
+        const check = await validateStream(stream, { timeoutMs: left });
+        checks[index] = check;
+        if (check.ok && firstPlayableMs == null) firstPlayableMs = Date.now() - started;
+      });
+      const invalid = [];
+      const details = [];
+      for (let i = 0; i < streams.length; i++) {
+        const stream = streams[i];
+        const check = checks[i] || { ok: false, error: 'validation missing' };
+        const item = {
+          ok: check.ok,
+          url: truncate(stream && stream.url, 240),
+          title: truncate(stream && (stream.title || stream.name), 100),
+          kind: check.kind || '',
+          duration: check.duration != null ? Math.round(check.duration) : null,
+          bytes: check.bytes || 0,
+          ms: check.ms || 0,
+          error: check.error || '',
+        };
+        details.push(item);
+        if (!check.ok) invalid.push({ url: item.url, title: item.title, error: item.error });
+      }
+      const valid = checks.filter((check) => check && check.ok).length;
+      const allValid = valid === streams.length;
+      const withinSpeed = firstPlayableMs != null && firstPlayableMs <= payload.totalMs;
+      let error = '';
+      if (valid === 0) error = 'no playable streams';
+      else if (!allValid) error = `${invalid.length} invalid stream(s)`;
+      else if (!withinSpeed) error = `first playable >${payload.totalMs}ms`;
+      targets.push({
+        label: target.label,
+        type: target.args[1],
+        ok: valid > 0 && allValid && withinSpeed,
+        count: valid,
+        valid,
+        total: streams.length,
+        lookupMs,
+        ms: lookupMs,
+        firstPlayableMs,
+        totalMs: firstPlayableMs || 0,
+        invalid,
+        streams: details,
+        error,
+      });
     }
   }
 
-  const passed = targets.filter((t) => t.ok).length;
+  const declaredTypes = [...new Set(payload.targets.map((target) => target.args[1]))];
+  const healthy = declaredTypes.every((type) => targets.some((target) => target.type === type && target.ok));
   const result = {
-    ok: passed > 0,
-    degraded: passed > 0 && passed < targets.length,
+    ok: targets.length > 0 && healthy,
     targets,
     logs,
   };
@@ -334,6 +366,11 @@ async function workerMain() {
 async function main() {
   if (process.argv[2] === '--worker') return workerMain();
 
+  const probe = spawnSync('ffprobe', ['-version'], { stdio: 'ignore' });
+  if (probe.error || probe.status !== 0) {
+    throw new Error('ffprobe is required to verify providers (install ffmpeg)');
+  }
+
   const opts = parseArgs(process.argv.slice(2));
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   let entries = manifest.scrapers;
@@ -343,7 +380,7 @@ async function main() {
     if (entries.length === 0) throw new Error(`Provider not found in manifest: ${opts.provider}`);
   }
 
-  console.log(`Testing ${entries.length} provider(s), timeout ${opts.timeoutMs}ms per target...\n`);
+  console.log(`Testing ${entries.length} provider(s), lookup <=${opts.timeoutMs}ms, first playable <=${opts.totalMs}ms...\n`);
   const results = await mapLimit(entries, CONCURRENCY, async (entry) => ({
     entry,
     result: await testProvider(entry, opts),
@@ -353,7 +390,15 @@ async function main() {
     console.log(formatResult(entry, result));
     if (opts.verbose && result.targets) {
       for (const target of result.targets) {
-        for (const bad of target.invalid || []) console.log(`    | ${target.label} invalid: ${bad.error} ${bad.url}`);
+        for (const stream of target.streams || []) {
+          const meta = [stream.kind, stream.duration != null ? `${stream.duration}s` : '', stream.bytes ? `${Math.round(stream.bytes / 1024 / 1024)}MB` : '']
+            .filter(Boolean).join(' ');
+          const line = `${target.label} ${stream.ok ? 'OK ' : 'BAD'} ${meta}${stream.error ? ` · ${stream.error}` : ''} · ${stream.url}`;
+          console.log(`    | ${truncate(line, 300)}`);
+        }
+        for (const bad of target.invalid || []) {
+          if (!(target.streams || []).length) console.log(`    | ${target.label} invalid: ${bad.error} ${bad.url}`);
+        }
       }
     }
     if (opts.verbose && result.logs && result.logs.length) {
@@ -363,7 +408,7 @@ async function main() {
 
   const failed = results.filter((r) => !r.result.ok).map((r) => r.entry);
   const passed = results.length - failed.length;
-  console.log(`\n${passed} working, ${failed.length} failing.`);
+  console.log(`\n${passed} healthy, ${failed.length} failing.`);
 
   if (opts.prune && failed.length > 0) {
     if (failed.length === results.length && results.length > 1 && !opts.force) {
@@ -374,7 +419,8 @@ async function main() {
     const removed = pruneProviders(manifest, results);
     console.log(`Removed: ${removed.map((p) => p.id).join(', ')}`);
   } else if (!opts.prune && failed.length > 0) {
-    console.log('Run with --prune to remove failing providers.');
+    console.log('Provider verification failed. Fix the providers or run with --prune to remove them.');
+    process.exitCode = 1;
   }
 }
 

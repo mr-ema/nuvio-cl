@@ -4,7 +4,9 @@
   "private": true,
   "description": "Nuvio plugin repository with Latino scrapers",
   "scripts": {
-    "test:providers": "node scripts/test-providers.js"
+    "test:providers": "node scripts/test-providers.js",
+    "verify": "node scripts/test-providers.js",
+    "hooks:install": "node scripts/install-hooks.js"
   },
   "devDependencies": {
     "cheerio": "^1.2.0",

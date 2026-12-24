@@ -611,10 +611,6 @@ function processEmbed(url, pageUrl) {
              low.indexOf("d-s.io") !== -1 || low.indexOf("mdbekjwqa") !== -1) {
     server = "MixDrop";
     result = resolveMixdrop(raw);
-  } else if (low.indexOf("vidhide") !== -1 || low.indexOf("filelions.") !== -1 ||
-             low.indexOf("minochinos.") !== -1 || low.indexOf("dintezuvio.") !== -1) {
-    server = "VidHide";
-    result = resolveVidhide(raw);
   } else if (low.indexOf("mp4upload.com") !== -1) {
     server = "MP4Upload";
     result = resolveMp4Upload(raw, pageUrl);

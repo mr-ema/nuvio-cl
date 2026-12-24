@@ -1688,8 +1688,9 @@ async function armar(lista, titulo, fuente, ligero) {
     servidorSitio: item.servidor || ''
   }))), Math.max(1000, CIERRE - 1500 - transcurrido()), [])));
   const tarjetas = [];
+  const hostsDescartados = /yourupload\.com|cfglobalcdn\.com/i;
   for (const s of [].concat(...resultados)) {
-    if (!s.url || vistos.has(s.url)) continue;
+    if (!s.url || vistos.has(s.url) || hostsDescartados.test(s.url)) continue;
     vistos.add(s.url);
     tarjetas.push({
       orden: pesoAudio(s.audio) * 10000 + pesoCalidad(s.calidad),

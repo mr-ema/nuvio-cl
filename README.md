@@ -15,42 +15,54 @@ Nuvio plugin repository with Latino streaming scrapers for movies and TV shows.
 
 ## Providers
 
-`manifest.json` lists **15** providers:
+`manifest.json` lists **7** providers:
 
 | Provider | ID | Types |
 | --- | --- | --- |
-| Cinemitas | `cinemitas` | movie, tv |
 | Pelis182 | `pelis182` | movie, tv |
-| AnimeAV1 | `animeav1` | movie, tv |
-| AnimeGratis | `animegratis` | movie, tv |
-| HenaoJara | `henaojara` | movie, tv |
-| PelisGo | `pelisgo` | movie, tv |
-| TioAnime | `tioanime` | movie, tv |
-| Pluto TV | `plutotv` | movie, tv |
-| Area Documental | `areadocumental` | movie, tv |
-| AresHD | `areshd` | movie, tv |
-| DeTodoPeliculas | `detodopeliculas` | movie, tv |
-| DonghuaLife | `donghualife` | movie, tv |
-| MovieBox | `moviebox` | movie, tv |
-| OneTouchTV | `onetouchtv` | movie, tv |
-| Xupalace | `xupalace` | movie, tv |
+| AnimeGratis | `animegratis` | tv |
+| HenaoJara | `henaojara` | tv |
+| TioAnime | `tioanime` | tv |
+| Pluto TV | `plutotv` | movie |
+| Area Documental | `areadocumental` | movie |
+| DonghuaLife | `donghualife` | tv |
 
 > ⚠️ These scrapers connect to third-party streaming sites. Availability and speed vary by site and region. Use at your own risk.
 
 ## Testing and pruning providers
 
+Requirements: Node 18+ and `ffmpeg`/`ffprobe` on your `PATH`.
+
 ```bash
 npm install
-npm run test:providers          # dry report: test all providers
-npm run test:providers -- --prune   # remove providers that fail all targets
+npm run verify                       # strict report; exits non-zero on failure
+npm run hooks:install                # run verify automatically before git push
+npm run verify -- --provider <id[,id]>
+npm run verify -- --prune --force    # remove providers that fail the strict gate
 ```
 
-Each provider is tested in its own process against two targets for its content type (general movie/TV, anime, donghua, dorama, documentary, or cartoons), with a 10s timeout per target (`--timeout <ms>` to override). Every provider's `getStreams` must also have the hard deadline wrapper (`__BUDGET_WRAPPED__`), which returns whatever it has found by 9.4s even when a site request hangs; the test script rejects providers without it. Returned stream URLs are also probed for up to 6s and must actually serve media (valid HLS playlist or video content-type); providers that only return dead or embed URLs fail. A provider is kept if it returns at least one stream for any target within the timeout; it is removed only if every target fails, times out, or returns no streams. `--provider <id[,id]>` tests specific providers, `--verbose` shows provider logs, and `--force` overrides the guard that refuses to prune every provider at once.
+Each provider is tested in its own process against the targets for its content type (general movie/TV, anime, donghua, documentary, etc.), filtered by the `supportedTypes` declared in `manifest.json`. Every declared type must have at least one passing target.
+
+The strict gate requires all of the following:
+
+- `getStreams` has the hard deadline wrapper (`__BUDGET_WRAPPED__`) and returns within 10s.
+- The first fully validated playable stream appears within 10s measured from the start of the lookup (`--timeout` and `--total-timeout` override the lookup and total limits).
+- Every stream returned by the provider is playable — not just one:
+  - HTTP 200/206 with a media body, never an HTML/JSON error page.
+  - HLS: valid playlist with at least 300s of media, real video segments, and no image/ad segment playlists.
+  - MP4: valid `ftyp` container; duration verified with `ffprobe` when `moov` is available, or a large-file check for `moov`-at-end files. Short clips and 20-second decoys fail.
+  - Other video URLs are checked with `ffprobe` (video stream and at least 300s duration).
+- Any invalid, dead, ad, or slow stream fails the provider.
+
+`npm run verify` exits non-zero when any provider fails. A pre-push hook (`npm run hooks:install`) and the GitHub Actions workflow run the same command; set `SKIP_PROVIDER_TESTS=1` to bypass the local hook. `--provider <id[,id]>` tests specific providers, `--verbose` prints every stream result and provider log, and `--prune` removes failing providers from the manifest and repository.
+
+Live sites change over time: a provider that passes today can stop working later, so run verification before every push.
 
 ## Repository layout
 
 ```
 manifest.json     Provider registry consumed by Nuvio
 providers/        Provider source bundles
-scripts/          Provider test/prune script
+scripts/          Provider test/prune script, media validator, and hook installer
+.github/          CI workflow running the strict provider gate
 ```

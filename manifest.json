@@ -1,22 +1,7 @@
 {
   "name": "Nuvio CL - Latino Providers",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "scrapers": [
-    {
-      "id": "cinemitas",
-      "name": "Cinemitas",
-      "description": "Películas y series desde Cinemitas. Multi-resolución.",
-      "version": "1.0.0",
-      "author": "latinokodi",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/cinemitas.js",
-      "contentLanguage": [
-        "es"
-      ]
-    },
     {
       "id": "pelis182",
       "name": "Pelis182",
@@ -33,29 +18,12 @@
       ]
     },
     {
-      "id": "animeav1",
-      "name": "AnimeAV1",
-      "description": "Portal de anime especializado con encode moderno y gran velocidad.",
-      "version": "1.0.0",
-      "author": "latinokodi",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/animeav1.js",
-      "contentLanguage": [
-        "es"
-      ],
-      "logo": "https://animeav1.com/favicon.ico"
-    },
-    {
       "id": "animegratis",
       "name": "AnimeGratis",
       "description": "Anime en Latino, Castellano y subtitulado desde AnimeGratis (Pixeldrain directo y hosts conocidos).",
       "version": "1.0.0",
       "author": "nuvio-cl",
       "supportedTypes": [
-        "movie",
         "tv"
       ],
       "filename": "providers/animegratis.js",
@@ -71,7 +39,6 @@
       "version": "1.0.0",
       "author": "Droydr13",
       "supportedTypes": [
-        "movie",
         "tv"
       ],
       "filename": "providers/henaojara.js",
@@ -80,28 +47,12 @@
       ]
     },
     {
-      "id": "pelisgo",
-      "name": "PelisGo",
-      "description": "Peliculas y series de PelisGo (pelisgo.online) con su propia API y sesion: Latino y Castellano por separado, con Pixeldrain cuando esta disponible.",
-      "version": "3.1.20",
-      "author": "Doyrd",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "contentLanguage": [
-        "es"
-      ],
-      "filename": "providers/pelisgo.js"
-    },
-    {
       "id": "tioanime",
       "name": "TioAnime",
       "description": "Anime subtitulado desde TioAnime.",
       "version": "2.6.9",
       "author": "Doyrd",
       "supportedTypes": [
-        "movie",
         "tv"
       ],
       "contentLanguage": [
@@ -116,8 +67,7 @@
       "version": "1.0.6",
       "author": "Doyrd",
       "supportedTypes": [
-        "movie",
-        "tv"
+        "movie"
       ],
       "contentLanguage": [
         "es"
@@ -131,40 +81,9 @@
       "version": "2.7.9",
       "author": "Doyrd",
       "supportedTypes": [
-        "movie",
-        "tv"
+        "movie"
       ],
       "filename": "providers/areadocumental.js",
-      "contentLanguage": [
-        "es"
-      ]
-    },
-    {
-      "id": "areshd",
-      "name": "AresHD",
-      "description": "Streams en Español desde areshd.com",
-      "version": "1.0.0",
-      "author": "Droydr13",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/areshd.js",
-      "contentLanguage": [
-        "es"
-      ]
-    },
-    {
-      "id": "detodopeliculas",
-      "name": "DeTodoPeliculas",
-      "description": "Streams en Español desde detodopeliculas.nu (Vidara y Vidsonic)",
-      "version": "1.0.0",
-      "author": "TicoLibre",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/detodopeliculas.js",
       "contentLanguage": [
         "es"
       ]
@@ -176,55 +95,9 @@
       "version": "1.0.4",
       "author": "Doyrd",
       "supportedTypes": [
-        "movie",
         "tv"
       ],
       "filename": "providers/donghualife.js",
-      "contentLanguage": [
-        "es"
-      ]
-    },
-    {
-      "id": "moviebox",
-      "name": "MovieBox",
-      "description": "MovieBox en Español.",
-      "version": "1.0.0",
-      "author": "Nuvio Latam Repack",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/moviebox.js",
-      "contentLanguage": [
-        "es"
-      ]
-    },
-    {
-      "id": "onetouchtv",
-      "name": "OneTouchTV",
-      "description": "Dramas y peliculas asiaticas subtituladas en espanol desde OneTouchTV (API propia). HLS/DASH directos con pista Espanola en VTT adjunta.",
-      "version": "2.9.1",
-      "author": "KennethJYS",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/onetouchtv.js",
-      "contentLanguage": [
-        "es"
-      ]
-    },
-    {
-      "id": "xupalace",
-      "name": "Xupalace",
-      "description": "Streams en Latino desde Xupalace. Resuelve hosts conocidos y desconocidos (StreamWish, VOE, VidHide, Filemoon, DoodStream...).",
-      "version": "2.9.1",
-      "author": "KennethJYS",
-      "supportedTypes": [
-        "movie",
-        "tv"
-      ],
-      "filename": "providers/xupalace.js",
       "contentLanguage": [
         "es"
       ]
