@@ -309,8 +309,10 @@ async function workerMain() {
       const checks = new Array(streams.length);
       let firstPlayableMs = null;
       await mapLimit(streams, STREAM_CONCURRENCY, async (stream, index) => {
-        const left = Math.max(1000, Math.min(PROBE_TIMEOUT_MS, payload.totalMs - (Date.now() - started)));
-        const check = await validateStream(stream, { timeoutMs: left });
+        // The 10s gate applies to the first playable stream. Secondary streams
+        // get the normal probe timeout so a valid slow mirror is not marked
+        // invalid just because the provider returned several streams.
+        const check = await validateStream(stream, { timeoutMs: PROBE_TIMEOUT_MS });
         checks[index] = check;
         if (check.ok && firstPlayableMs == null) firstPlayableMs = Date.now() - started;
       });

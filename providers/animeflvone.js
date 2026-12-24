@@ -157,7 +157,7 @@ function getAnimeSlug(pageUrl) {
   }).catch(function () { return ""; });
 }
 
-function getOptions(episodeUrl) {
+function getOptionsOnce(episodeUrl) {
   return fetchText(episodeUrl).then(function (html) {
     var token = (html.match(/data-encrypt="([^"]+)"/) || [])[1] || "";
     if (!token) return [];
@@ -187,6 +187,15 @@ function getOptions(episodeUrl) {
       return options;
     });
   }).catch(function () { return []; });
+}
+
+function getOptions(episodeUrl) {
+  var started = Date.now();
+  return getOptionsOnce(episodeUrl).then(function (options) {
+    if (options.length || Date.now() - started > 2500) return options;
+    log("Reintentando opciones tras fallo rápido");
+    return getOptionsOnce(episodeUrl);
+  });
 }
 
 function hexToString(hex) {
@@ -236,7 +245,7 @@ function resolveMixdrop(embedUrl) {
   }).catch(function () { return null; });
 }
 
-function resolveUqload(embedUrl) {
+function resolveUqloadOnce(embedUrl) {
   return fetch(embedUrl, {
     headers: { "User-Agent": UA, "Referer": BASE + "/", "Accept": "text/html" },
     redirect: "follow"
@@ -251,6 +260,15 @@ function resolveUqload(embedUrl) {
     var qm = url.match(/[_-](\d{3,4})p/);
     return { url: url, quality: qm ? qm[1] + "p" : "HD", headers: { "User-Agent": UA, "Referer": originOf(embedUrl) + "/" } };
   }).catch(function () { return null; });
+}
+
+function resolveUqload(embedUrl) {
+  var started = Date.now();
+  return resolveUqloadOnce(embedUrl).then(function (value) {
+    if (value || Date.now() - started > 2200) return value;
+    log("Reintentando Uqload tras fallo rápido");
+    return resolveUqloadOnce(embedUrl);
+  });
 }
 
 function resolveOption(option) {
@@ -313,15 +331,24 @@ function getStreams(tmdbId, mediaType, season, episode) {
         return [];
       }
       var chosen = ranked[0].candidate;
-      var animeUrl = BASE + "/anime/" + encodeURIComponent(chosen.slug);
-      return getAnimeSlug(animeUrl).then(function (slug) {
-        if (!slug) return [];
-        var number = mediaType === "movie" ? 1 : (Number(episode) || 1);
-        var episodeUrl = BASE + "/ver/" + encodeURIComponent(slug) + "-" + number;
-        log("Elegido: " + chosen.title + " -> " + episodeUrl);
-        return getOptions(episodeUrl).then(function (options) {
-          if (!options.length) return [];
-          return collectStreams(options, episodeUrl);
+      var number = mediaType === "movie" ? 1 : (Number(episode) || 1);
+      var episodeFor = function (slug) {
+        return BASE + "/ver/" + encodeURIComponent(slug) + "-" + number;
+      };
+      var directUrl = episodeFor(chosen.slug);
+      log("Elegido: " + chosen.title + " -> " + directUrl);
+      return getOptions(directUrl).then(function (options) {
+        if (options.length) return collectStreams(options, directUrl);
+        // The search slug and the episode slug can differ on some entries.
+        var animeUrl = BASE + "/anime/" + encodeURIComponent(chosen.slug);
+        return getAnimeSlug(animeUrl).then(function (slug) {
+          if (!slug || slug === chosen.slug) return [];
+          var fallbackUrl = episodeFor(slug);
+          log("Slug alterno: " + slug + " -> " + fallbackUrl);
+          return getOptions(fallbackUrl).then(function (fallbackOptions) {
+            if (!fallbackOptions.length) return [];
+            return collectStreams(fallbackOptions, fallbackUrl);
+          });
         });
       });
     });

@@ -633,7 +633,7 @@ function collectStreams(items, pageUrl) {
   var direct = items.some(function (item) {
     return String(item.url || "").indexOf("/api/player/pixeldrain/") === 0;
   });
-  var waitMs = direct ? 2500 : 6000;
+  var waitMs = direct ? 1600 : 6000;
   return new Promise(function (resolve) {
     var out = [];
     var seen = {};
