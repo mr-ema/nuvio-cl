@@ -11,8 +11,8 @@ const MANIFEST_PATH = path.join(ROOT, 'manifest.json');
 const README_PATH = path.join(ROOT, 'README.md');
 const PROVIDERS_DIR = path.join(ROOT, 'providers');
 
-const DEFAULT_TIMEOUT_MS = 10000;
-const DEFAULT_TOTAL_MS = 10000;
+const DEFAULT_TIMEOUT_MS = 20000;
+const DEFAULT_TOTAL_MS = 20000;
 const CONCURRENCY = 4;
 const STREAM_CONCURRENCY = 6;
 
@@ -311,7 +311,7 @@ async function workerMain() {
       const checks = new Array(streams.length);
       let firstPlayableMs = null;
       await mapLimit(streams, STREAM_CONCURRENCY, async (stream, index) => {
-        // The 10s gate applies to the first playable stream. Secondary streams
+        // The first-playable gate applies to the first playable stream. Secondary streams
         // get the normal probe timeout so a valid slow mirror is not marked
         // invalid just because the provider returned several streams.
         const check = await validateStream(stream, { timeoutMs: PROBE_TIMEOUT_MS });

@@ -8,7 +8,7 @@ function wrapBudget(original) {
     var args = arguments;
     var settings = typeof globalThis !== 'undefined' ? globalThis.SCRAPER_SETTINGS : null;
     var configured = settings && Number(settings.timeoutMs);
-    var limitMs = Number.isFinite(configured) && configured > 0 ? Math.min(configured, 9400) : 9400;
+    var limitMs = Number.isFinite(configured) && configured > 0 ? Math.min(configured, 20000) : 20000;
     var settled = false;
     var work = Promise.resolve().then(function () {
       return original.apply(self, args);

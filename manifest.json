@@ -146,6 +146,21 @@
       "contentLanguage": [
         "es"
       ]
+    },
+    {
+      "id": "moviebox",
+      "name": "MovieBox",
+      "description": "Películas y series en Español Latino desde MovieBox (solo pistas de audio Latino explícitas).",
+      "version": "1.0.0",
+      "author": "nuvio-cl",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/moviebox.js",
+      "contentLanguage": [
+        "es"
+      ]
     }
   ]
 }

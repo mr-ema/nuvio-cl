@@ -15,7 +15,7 @@ Nuvio plugin repository with Latino streaming scrapers for movies and TV shows.
 
 ## Providers
 
-`manifest.json` lists **10** providers:
+`manifest.json` lists **11** providers:
 
 | Provider | ID | Types |
 | --- | --- | --- |
@@ -29,6 +29,7 @@ Nuvio plugin repository with Latino streaming scrapers for movies and TV shows.
 | Internet Archive | `internetarchive` | movie |
 | DonghuaLife | `donghualife` | tv |
 | Cinemitas | `cinemitas` | movie |
+| MovieBox | `moviebox` | movie, tv |
 
 > Providers in this repository apply a strict Latino filter: streams with Castilian Spanish or generic/unverified "Spanish" audio are excluded.
 
@@ -63,8 +64,8 @@ Each provider is tested in its own process against the targets for its content t
 
 The strict gate requires all of the following:
 
-- `getStreams` has the hard deadline wrapper (`__BUDGET_WRAPPED__`) and returns within 10s.
-- The first fully validated playable stream appears within 10s measured from the start of the lookup (`--timeout` and `--total-timeout` override the lookup and total limits).
+- `getStreams` has the hard deadline wrapper (`__BUDGET_WRAPPED__`) and returns within 20s.
+- The first fully validated playable stream appears within 20s measured from the start of the lookup (`--timeout` and `--total-timeout` override the lookup and total limits).
 - Every stream returned by the provider is playable — not just one:
   - HTTP 200/206 with a media body, never an HTML/JSON error page.
   - HLS: valid playlist with at least 300s of media, real video segments, and no image/ad segment playlists.
