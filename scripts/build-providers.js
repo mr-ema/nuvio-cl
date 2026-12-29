@@ -11,7 +11,7 @@ const SOURCE_DIR = path.join(ROOT, 'src', 'providers');
 const OUTPUT_DIR = path.join(ROOT, 'providers');
 
 // Packages provided by the Nuvio runtime. Everything else must be bundled.
-const RUNTIME_EXTERNALS = ['crypto-js'];
+const RUNTIME_EXTERNALS = ['crypto-js', 'cheerio', 'cheerio-without-node-native'];
 
 async function buildOne(entry, check) {
   const sourcePath = path.join(SOURCE_DIR, `${entry.id}.js`);

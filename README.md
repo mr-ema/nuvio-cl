@@ -15,7 +15,7 @@ Nuvio plugin repository with Latino streaming scrapers for movies and TV shows.
 
 ## Providers
 
-`manifest.json` lists **9** providers:
+`manifest.json` lists **10** providers:
 
 | Provider | ID | Types |
 | --- | --- | --- |
@@ -28,6 +28,9 @@ Nuvio plugin repository with Latino streaming scrapers for movies and TV shows.
 | Area Documental | `areadocumental` | movie |
 | Internet Archive | `internetarchive` | movie |
 | DonghuaLife | `donghualife` | tv |
+| Cinemitas | `cinemitas` | movie |
+
+> Providers in this repository apply a strict Latino filter: streams with Castilian Spanish or generic/unverified "Spanish" audio are excluded.
 
 > ⚠️ These scrapers connect to third-party streaming sites. Availability and speed vary by site and region. Use at your own risk.
 

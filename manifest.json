@@ -132,6 +132,20 @@
       "contentLanguage": [
         "es"
       ]
+    },
+    {
+      "id": "cinemitas",
+      "name": "Cinemitas",
+      "description": "Películas en Español Latino desde Cinemitas (solo opciones marcadas explícitamente como Latino).",
+      "version": "1.0.0",
+      "author": "nuvio-cl",
+      "supportedTypes": [
+        "movie"
+      ],
+      "filename": "providers/cinemitas.js",
+      "contentLanguage": [
+        "es"
+      ]
     }
   ]
 }

@@ -7,7 +7,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
-const RUNTIME_EXTERNALS = new Set(['crypto-js']);
+const RUNTIME_EXTERNALS = new Set(['crypto-js', 'cheerio', 'cheerio-without-node-native']);
 
 test('manifest providers have source files and generated bundles', () => {
   for (const entry of manifest.scrapers) {
