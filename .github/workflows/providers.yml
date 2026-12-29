@@ -5,6 +5,8 @@ on:
     paths:
       - 'manifest.json'
       - 'providers/**'
+      - 'src/**'
+      - 'test/**'
       - 'scripts/**'
       - 'package.json'
       - 'package-lock.json'
@@ -13,6 +15,8 @@ on:
     paths:
       - 'manifest.json'
       - 'providers/**'
+      - 'src/**'
+      - 'test/**'
       - 'scripts/**'
       - 'package.json'
       - 'package-lock.json'
@@ -36,4 +40,5 @@ jobs:
             sudo apt-get install -y ffmpeg
           fi
       - run: npm ci
+      - run: npm run check
       - run: npm run verify

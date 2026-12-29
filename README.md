@@ -31,13 +31,26 @@ Nuvio plugin repository with Latino streaming scrapers for movies and TV shows.
 
 > ⚠️ These scrapers connect to third-party streaming sites. Availability and speed vary by site and region. Use at your own risk.
 
+## Editing providers
+
+Provider sources live in `src/providers/`, with shared helpers in `src/shared/`. Each provider is bundled into a self-contained `providers/<id>.js` file so Nuvio only needs to load the file listed in `manifest.json`. Edit the source, then regenerate the bundles:
+
+```bash
+npm run build                        # regenerate providers/*.js
+npm run check                        # verify bundles are current and run unit tests
+```
+
+Do not edit the generated files in `providers/` directly; `npm run check` fails when they are out of date. Shared code must remain compatible with Nuvio's QuickJS/Hermes runtime (no Node built-ins, `URL`, `Promise.allSettled`, or `matchAll`).
+
 ## Testing and pruning providers
 
 Requirements: Node 18+ and `ffmpeg`/`ffprobe` on your `PATH`.
 
 ```bash
 npm install
-npm run verify                       # strict report; exits non-zero on failure
+npm run check                        # build drift check + offline unit tests
+npm run verify                       # strict live report; exits non-zero on failure
+npm run verify:all                   # check + verify
 npm run hooks:install                # run verify automatically before git push
 npm run verify -- --provider <id[,id]>
 npm run verify -- --prune --force    # remove providers that fail the strict gate
@@ -64,7 +77,10 @@ Live sites change over time: a provider that passes today can stop working later
 
 ```
 manifest.json     Provider registry consumed by Nuvio
-providers/        Provider source bundles
-scripts/          Provider test/prune script, media validator, and hook installer
-.github/          CI workflow running the strict provider gate
+src/providers/    Editable provider sources
+src/shared/       Shared budget, HTTP, HTML, title, and embed helpers
+providers/        Generated provider bundles (self-contained, committed)
+test/             Offline unit and bundle contract tests
+scripts/          Build, provider test/prune, validator, and hook installer
+.github/          CI workflow for checks and the strict provider gate
 ```

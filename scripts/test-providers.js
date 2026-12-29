@@ -231,6 +231,8 @@ function pruneProviders(manifest, results) {
       const filePath = path.join(ROOT, provider.filename);
       if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
     }
+    const sourcePath = path.join(ROOT, 'src', 'providers', `${provider.id}.js`);
+    if (fs.existsSync(sourcePath)) fs.unlinkSync(sourcePath);
   }
   updateReadme(manifest);
   return failed;
