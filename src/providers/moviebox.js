@@ -1,6 +1,5 @@
 const { wrapBudget } = require('../shared/budget');
 const { isLatinSpanish, LATINO_LABEL, LATINO_CODE } = require('../shared/language');
-const { getSubject: getMovieBoxSubject } = require('../shared/moviebox-mobile');
 /**
  * MovieBox Provider Plugin for Nuvio (v2.2.4 - Hermes-Safe h5-api Search + play/v2 + TV BFF Fallback)
  *
@@ -2864,23 +2863,30 @@ var __MovieBoxNuvio = (() => {
           seenIds.add(String(sid));
           targets.push({ subjectId: String(sid), detailPath: String(dp), label, title });
         };
-        let foundLatino = false;
-        for (let ci = 0; ci < Math.min(scored.length, 4) && !foundLatino; ci++) {
-          const candidate = scored[ci].s;
-          if (!candidate || !candidate.subjectId || !candidate.detailPath) continue;
-          const detail = yield getMovieBoxSubject(candidate.subjectId);
-          if (!detail) continue;
-          const dubs = Array.isArray(detail.dubs) ? detail.dubs : [];
+        // play/v2 derives the audio rendition from the per-dub detailPath.
+        // The main Spanish candidate points to the Spain track, so only use
+        // the detailPath returned for an explicit Latino dub (e.g. esla).
+        const detailOrder = scored.slice(0, 4).slice().sort((a, b) => {
+          const as = /spanish/i.test(String(a.s.detailPath || "")) ? 1 : 0;
+          const bs = /spanish/i.test(String(b.s.detailPath || "")) ? 1 : 0;
+          return bs - as;
+        });
+        for (const item of detailOrder) {
+          const candidate = item.s;
+          if (!candidate || !candidate.detailPath) continue;
+          const detail = yield getDetailH5(candidate.detailPath, candidate.subjectId, { userAgent: DEFAULT_UA });
+          const subj = detail == null ? void 0 : detail.subject;
+          if (!subj) continue;
+          const dubs = Array.isArray(subj.dubs) ? subj.dubs : [];
           for (const d of dubs) {
-            if (!d || !d.subjectId) continue;
+            if (!d || !d.subjectId || !d.detailPath) continue;
             const label = [d.lanName, d.lanCode].filter(Boolean).join(' ');
             if (!isLatinSpanish(label)) continue;
-            addTarget(d.subjectId, candidate.detailPath, d.lanName || d.lanCode || label, detail.title || candidate.title || best.title);
-            if (targets.length) {
-              best = candidate;
-              foundLatino = true;
-              break;
-            }
+            addTarget(d.subjectId, d.detailPath, d.lanName || d.lanCode || label, subj.title || candidate.title || best.title);
+          }
+          if (targets.length) {
+            best = candidate;
+            break;
           }
         }
         const bestScore = scored[0].score;
